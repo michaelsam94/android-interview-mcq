@@ -1,0 +1,678 @@
+{
+"id": "scenarios",
+"title": "Code Output & Scenarios",
+"qs": [
+[
+"What does this print?\n```kotlin\nval a = \"hi\"\nval b = String(\"hi\".toCharArray())\nprintln(a == b)\nprintln(a === b)\n```",
+"true then false",
+"true then true",
+"false then false",
+"false then true",
+"== compares content; === compares references, and b is a new object."
+],
+[
+"What does this print?\n```kotlin\nval list = listOf(3, 1, 2)\nprintln(list.sorted().first() + list.first())\n```",
+"4",
+"2",
+"3",
+"6",
+"sorted().first() is 1, list.first() is 3; 1 + 3 = 4."
+],
+[
+"What does this print?\n```kotlin\nval x: String? = null\nprintln(x?.length ?: -1)\n```",
+"-1",
+"null",
+"0",
+"NullPointerException",
+"Safe call yields null, Elvis returns -1."
+],
+[
+"What does this print?\n```kotlin\nval r = \"abc\".let { it.uppercase() }.also { println(\"L\") }\nprintln(r)\n```",
+"L then ABC",
+"ABC then L",
+"abc then L",
+"L then abc",
+"let returns ABC; also prints L and returns ABC."
+],
+[
+"What does this return?\n```kotlin\nval sb = StringBuilder().apply { append(\"a\"); append(\"b\") }\n```",
+"The StringBuilder containing \"ab\"",
+"Unit",
+"The String \"ab\"",
+"The last append result as String",
+"apply returns the receiver."
+],
+[
+"What does `with(\"abc\") { length }` evaluate to?",
+"3",
+"\"abc\"",
+"Unit",
+"An error",
+"with returns the lambda result."
+],
+[
+"What does this print?\n```kotlin\nfun f(): Int {\n  listOf(1, 2, 3).forEach {\n    if (it == 2) return 0\n  }\n  return 9\n}\nprintln(f())\n```",
+"0",
+"9",
+"2",
+"Nothing; compile error",
+"forEach is inline, so a bare return is a non-local return from f()."
+],
+[
+"What does this print?\n```kotlin\nlistOf(1, 2, 3).forEach {\n  if (it == 2) return@forEach\n  print(it)\n}\n```",
+"13",
+"1",
+"123",
+"12",
+"return@forEach skips the current element only."
+],
+[
+"What does this print?\n```kotlin\ndata class P(val x: Int) { var y = 0 }\nval a = P(1).apply { y = 5 }\nval b = P(1)\nprintln(a == b)\n```",
+"true",
+"false",
+"Compile error",
+"Depends on hashCode",
+"Only primary-constructor properties participate in equals."
+],
+[
+"What does this print?\n```kotlin\nval p = Pair(1, \"a\")\nval (n, s) = p\nprintln(\"$s$n\")\n```",
+"a1",
+"1a",
+"Pair(1, a)",
+"Compile error",
+"Destructuring uses component1/component2."
+],
+[
+"What is printed?\n```kotlin\nval s = sequenceOf(1, 2, 3).map { print(it); it * 2 }\nprintln(\"!\")\n```",
+"!",
+"123!",
+"!123",
+"246!",
+"Sequences are lazy; no terminal operation, so map never runs."
+],
+[
+"What is printed?\n```kotlin\nprintln((1..10).filter { it % 3 == 0 }.sum())\n```",
+"18",
+"15",
+"30",
+"12",
+"3 + 6 + 9 = 18."
+],
+[
+"What does this print?\n```kotlin\nval m = mutableMapOf(\"a\" to 1)\nm[\"a\"] = m.getOrDefault(\"a\", 0) + 1\nprintln(m)\n```",
+"{a=2}",
+"{a=1}",
+"{a=1, a=2}",
+"{a=0}",
+"getOrDefault returns 1, so a becomes 2."
+],
+[
+"What does this print?\n```kotlin\nobject Counter { var c = 0 }\nCounter.c++\nCounter.c++\nprintln(Counter.c)\n```",
+"2",
+"0",
+"1",
+"Compile error",
+"object is a single shared instance."
+],
+[
+"What is printed?\n```kotlin\nclass A { init { print(\"1\") }; val x = run { print(\"2\") }; init { print(\"3\") } }\nA()\n```",
+"123",
+"132",
+"213",
+"312",
+"Initializers run in declaration order."
+],
+[
+"What is the output?\n```kotlin\nrunBlocking {\n  launch { delay(100); print(\"A\") }\n  print(\"B\")\n}\n```",
+"BA",
+"AB",
+"B",
+"A",
+"launch doesn't block; B prints first, then A after the delay; runBlocking waits for children."
+],
+[
+"What is the output?\n```kotlin\nrunBlocking {\n  val d = async { delay(50); 2 }\n  print(\"x\")\n  print(d.await())\n}\n```",
+"x2",
+"2x",
+"x",
+"2",
+"await suspends until the async result is ready."
+],
+[
+"What is printed?\n```kotlin\nrunBlocking {\n  coroutineScope {\n    launch { delay(10); print(\"1\") }\n  }\n  print(\"2\")\n}\n```",
+"12",
+"21",
+"2",
+"1",
+"coroutineScope waits for its children before returning."
+],
+[
+"Roughly how long does this take?\n```kotlin\nrunBlocking {\n  val a = async { delay(1000); 1 }\n  val b = async { delay(1000); 2 }\n  println(a.await() + b.await())\n}\n```",
+"About 1 second",
+"About 2 seconds",
+"About 0 seconds",
+"It never completes",
+"Both asyncs run concurrently."
+],
+[
+"Roughly how long does this take?\n```kotlin\nrunBlocking {\n  val a = async { delay(1000); 1 }.await()\n  val b = async { delay(1000); 2 }.await()\n}\n```",
+"About 2 seconds",
+"About 1 second",
+"About 0 seconds",
+"About 3 seconds",
+"Awaiting immediately makes them sequential."
+],
+[
+"What happens?\n```kotlin\nval job = scope.launch {\n  while (true) { /* heavy CPU, no suspension */ }\n}\njob.cancel()\n```",
+"The loop keeps running because it never checks for cancellation",
+"The loop stops immediately",
+"The thread is interrupted",
+"An exception is thrown inside the loop",
+"Cancellation is cooperative; use isActive or ensureActive()."
+],
+[
+"What happens?\n```kotlin\ntry {\n  scope.launch { throw IOException() }\n} catch (e: IOException) { log(e) }\n```",
+"The catch doesn't catch it; the exception propagates in the coroutine",
+"The catch logs the exception",
+"The exception is ignored",
+"Compile error",
+"launch returns immediately; the exception happens later inside the coroutine."
+],
+[
+"Which fix stops the main thread being blocked?\n```kotlin\nfun onClick() { val data = api.loadBlocking(); show(data) }\n```",
+"viewModelScope.launch { val data = withContext(Dispatchers.IO) { api.loadBlocking() }; show(data) }",
+"runBlocking { api.loadBlocking() }",
+"Thread.sleep before calling",
+"Call it in onResume instead",
+"Move blocking I/O to Dispatchers.IO and update UI on Main."
+],
+[
+"What does this flow print?\n```kotlin\nflowOf(1, 2, 3).map { it * 10 }.filter { it > 10 }.collect { print(it) }\n```",
+"2030",
+"102030",
+"10",
+"30",
+"1→10 filtered out; 20 and 30 printed."
+],
+[
+"What does this print?\n```kotlin\nval f = flow { println(\"start\"); emit(1) }\nrunBlocking { f.collect {}; f.collect {} }\n```",
+"start printed twice",
+"start printed once",
+"Nothing",
+"start printed three times",
+"Cold flows re-run the builder for each collector."
+],
+[
+"What does this print?\n```kotlin\nval s = MutableStateFlow(1)\ns.value = 1\ns.value = 2\ns.value = 2\n// collector started before updates, collects all\n```",
+"1, 2",
+"1, 1, 2, 2",
+"1, 2, 2",
+"2",
+"StateFlow skips equal consecutive values."
+],
+[
+"What is the result of `flowOf(1,2,3).first { it > 1 }`?",
+"2",
+"1",
+"3",
+"[2, 3]",
+"first with predicate returns the first matching value."
+],
+[
+"In this code, which thread does `map` run on?\n```kotlin\nflow.map { heavy(it) }.flowOn(Dispatchers.Default).collect { ui(it) }\n```",
+"Dispatchers.Default",
+"The collector's thread",
+"Dispatchers.IO",
+"Main",
+"flowOn affects upstream operators."
+],
+[
+"A search box fires a request for every keystroke and stale results overwrite new ones. Best fix?",
+"debounce + distinctUntilChanged + flatMapLatest",
+"flatMapMerge",
+"buffer()",
+"collect instead of collectLatest everywhere",
+"flatMapLatest cancels the stale request."
+],
+[
+"A Fragment observes LiveData with `observe(this)` in onViewCreated. What bug can occur?",
+"Duplicate observers after the view is recreated from back stack, since the Fragment lifecycle outlives the view",
+"Nothing",
+"LiveData stops emitting",
+"Crash on rotation always",
+"Use viewLifecycleOwner."
+],
+[
+"An Activity holds a static reference to itself for convenience. What's the problem?",
+"Memory leak: the Activity can't be GC'd after destruction",
+"Crash at startup",
+"Slower layout inflation",
+"Nothing",
+"Never keep Activity in static fields."
+],
+[
+"A ViewModel exposes `val state = MutableStateFlow(...)` publicly. What's the issue?",
+"The UI can mutate state directly, breaking unidirectional data flow",
+"Compile error",
+"Memory leak",
+"StateFlow won't emit",
+"Expose StateFlow via a private backing property."
+],
+[
+"You need a periodic sync every 5 minutes with WorkManager. What happens?",
+"The interval is coerced to the 15-minute minimum",
+"It runs every 5 minutes",
+"It throws",
+"It runs once",
+"Use other mechanisms for more frequent work while in foreground."
+],
+[
+"An app crashes with TransactionTooLargeException when navigating. Likely cause?",
+"Passing large data (e.g. bitmaps, big lists) in Intent extras or saved state Bundles",
+"Too many fragments",
+"Slow network",
+"Too many threads",
+"Pass IDs and load data from a repository instead."
+],
+[
+"A RecyclerView flickers and loses scroll animations after each update. Likely cause?",
+"Calling notifyDataSetChanged() instead of using DiffUtil/ListAdapter",
+"Using LinearLayoutManager",
+"Using ViewHolder",
+"setHasFixedSize(true)",
+"DiffUtil dispatches granular updates."
+],
+[
+"After rotation, a network call is made again. What's the best fix?",
+"Move loading into a ViewModel so it survives configuration changes",
+"Lock orientation",
+"Use a static variable",
+"Use runBlocking",
+"ViewModel state survives recreation."
+],
+[
+"A text field state resets after rotation in Compose. Fix?",
+"Use rememberSaveable (or hoist to ViewModel/SavedStateHandle)",
+"Use remember",
+"Use LaunchedEffect",
+"Use derivedStateOf",
+"remember doesn't survive recreation."
+],
+[
+"A LaunchedEffect(Unit) uses an onTimeout lambda param that may change. What should be used?",
+"rememberUpdatedState(onTimeout) to always call the latest lambda",
+"Add onTimeout as key to restart the effect always",
+"Use SideEffect",
+"Nothing needed",
+"Avoids restarting the effect while using fresh values."
+],
+[
+"A composable calls `viewModel.load()` directly in its body. What happens?",
+"It may be called on every recomposition; use LaunchedEffect or init in ViewModel",
+"It runs once",
+"It doesn't compile",
+"It runs on a background thread",
+"Composable bodies must be side-effect free."
+],
+[
+"Which is wrong in this composable?\n```kotlin\n@Composable fun C() { var n = mutableStateOf(0); Button({ n.value++ }) { Text(\"${n.value}\") } }\n```",
+"State isn't remembered, so it resets to 0 on every recomposition",
+"Text can't show numbers",
+"Button needs a modifier",
+"mutableStateOf needs a type",
+"Wrap in remember { }."
+],
+[
+"A LazyColumn item's checkbox state jumps to another item after deletion. Fix?",
+"Provide stable keys via items(list, key = { it.id })",
+"Use Column",
+"Use remember without key",
+"Use derivedStateOf",
+"Keys keep state with the correct item."
+],
+[
+"Dagger reports 'cannot be provided without an @Provides-annotated method' for an interface. Fix?",
+"Add a @Binds or @Provides binding for the interface in a module",
+"Add @Inject to the interface",
+"Make the interface a class",
+"Add @Singleton",
+"Dagger can't construct interfaces."
+],
+[
+"A Hilt ViewModel needs a runtime ID argument. Recommended approach?",
+"Read it from SavedStateHandle (navigation args) or use assisted injection",
+"Use a static field",
+"Pass via constructor manually without Hilt",
+"Use a global variable",
+"SavedStateHandle receives nav arguments automatically."
+],
+[
+"Release build crashes with ClassNotFound for a Gson model, but debug works. Likely cause?",
+"R8 obfuscated/removed the model; add keep rules or use codegen serializers",
+"Gson bug",
+"Missing INTERNET permission",
+"Wrong minSdk",
+"Reflection-based serialization needs keep rules."
+],
+[
+"App shows NetworkOnMainThreadException. What's happening?",
+"A network call is executed on the main thread",
+"No internet permission",
+"SSL error",
+"Server is down",
+"Move it off the main thread."
+],
+[
+"Requests fail on Android 9+ with 'Cleartext HTTP traffic not permitted'. Fix?",
+"Use HTTPS or allow cleartext for specific domains via network security config",
+"Add INTERNET permission",
+"Lower targetSdk",
+"Use OkHttp 2",
+"Cleartext is blocked by default since API 28."
+],
+[
+"Multiple parallel API calls hit 401 and each refreshes the token, causing invalidations. Fix?",
+"Serialize token refresh (e.g. synchronized Authenticator/Mutex) and retry others with the new token",
+"Refresh on every request",
+"Increase timeout",
+"Disable auth",
+"Only one refresh at a time."
+],
+[
+"A BroadcastReceiver does a 20-second upload in onReceive and the app ANRs. Fix?",
+"Enqueue the work with WorkManager (or use goAsync briefly)",
+"Increase timeout",
+"Use Thread.sleep",
+"Move code to onCreate",
+"onReceive runs on the main thread with a short time limit."
+],
+[
+"A foreground service crashes with ForegroundServiceStartNotAllowedException on Android 12+. Why?",
+"Apps can't start foreground services from the background except for specific exemptions",
+"Missing notification channel only",
+"Too many services",
+"minSdk too low",
+"Use WorkManager expedited work or valid exemptions."
+],
+[
+"A PendingIntent creation crashes on Android 12 target. Likely missing?",
+"FLAG_IMMUTABLE or FLAG_MUTABLE",
+"FLAG_UPDATE_CURRENT",
+"A request code",
+"A notification channel",
+"Mutability flag is required on API 31+."
+],
+[
+"An Activity launched from a notification creates duplicates on the stack. Fix?",
+"Use launchMode singleTop / FLAG_ACTIVITY_SINGLE_TOP and handle onNewIntent",
+"Use singleInstance always",
+"Call finish() in onCreate",
+"Use standard launch mode",
+"singleTop reuses the instance at the top."
+],
+[
+"Bitmap decoding of a 4000x3000 photo into a 200x150 thumbnail causes OOM. Fix?",
+"Decode bounds, compute inSampleSize and decode a downsampled bitmap (or use Glide/Coil)",
+"Use largeHeap",
+"Use ARGB_8888",
+"Load on main thread",
+"Downsampling saves memory."
+],
+[
+"Which code safely collects a flow in an Activity?",
+"lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { vm.state.collect { render(it) } } }",
+"GlobalScope.launch { vm.state.collect { } }",
+"runBlocking { vm.state.collect { } }",
+"lifecycleScope.launch { vm.state.collect { } } in onResume each time",
+"repeatOnLifecycle stops collection in background."
+],
+[
+"A unit test of a ViewModel using viewModelScope fails with 'Module with the Main dispatcher is missing'. Fix?",
+"Call Dispatchers.setMain(testDispatcher) in setup and resetMain in teardown",
+"Use Robolectric",
+"Use runBlocking",
+"Use Thread.sleep",
+"JVM tests have no Android main looper."
+],
+[
+"A test using delay(5000) is slow. Fix?",
+"Use runTest with test dispatchers, which skip delays via virtual time",
+"Reduce the delay in production code",
+"Use Thread.sleep",
+"Use multiple threads",
+"Virtual time makes tests fast."
+],
+[
+"What does this Java print?\n```java\nInteger a = 127, b = 127; Integer c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));\n```",
+"true false",
+"true true",
+"false false",
+"false true",
+"Integer cache covers -128..127."
+],
+[
+"What does this Java print?\n```java\nString s1 = \"java\"; String s2 = \"ja\" + \"va\";\nSystem.out.println(s1 == s2);\n```",
+"true",
+"false",
+"Compile error",
+"Depends on JVM",
+"Compile-time constant concatenation is interned."
+],
+[
+"What does this Java print?\n```java\nvoid change(StringBuilder sb) { sb.append(\"!\"); sb = new StringBuilder(\"x\"); }\nStringBuilder s = new StringBuilder(\"hi\"); change(s); System.out.println(s);\n```",
+"hi!",
+"x",
+"hi",
+"x!",
+"Java passes the reference by value; reassigning doesn't affect caller."
+],
+[
+"What happens?\n```java\nList<Integer> l = new ArrayList<>(List.of(1,2,3));\nfor (Integer i : l) if (i == 2) l.remove(i);\n```",
+"Possible ConcurrentModificationException (fail-fast iterator)",
+"Removes 2 safely",
+"Compile error",
+"Removes all elements",
+"Use iterator.remove() or removeIf."
+],
+[
+"What does this Java code return?\n```java\nint f() { try { return 1; } finally { return 2; } }\n```",
+"2",
+"1",
+"Compile error",
+"Throws",
+"finally's return overrides; avoid returning from finally."
+],
+[
+"What is printed?\n```java\nclass A { static void m() { System.out.print(\"A\"); } }\nclass B extends A { static void m() { System.out.print(\"B\"); } }\nA x = new B(); x.m();\n```",
+"A",
+"B",
+"AB",
+"Compile error",
+"Static methods are hidden, not overridden; resolved by declared type."
+],
+[
+"Two threads increment a shared `volatile int count` 1000 times each. Final value?",
+"Possibly less than 2000, since ++ is not atomic",
+"Always 2000",
+"Always 1000",
+"Always 0",
+"Use AtomicInteger or synchronization."
+],
+[
+"Which is the correct thread-safe lazy singleton in Kotlin with minimal code?",
+"object Repo",
+"class Repo { companion object { var instance = Repo() } }",
+"lateinit var repo: Repo at top level",
+"val repo by lazy(LazyThreadSafetyMode.NONE) { Repo() } accessed from many threads",
+"object declarations are thread-safe and lazy."
+],
+[
+"What does `\"5\".toInt() + \"5\"` produce in Kotlin?",
+"Compile error: Int + String isn't defined",
+"\"55\"",
+"10",
+"\"10\"",
+"Int.plus doesn't accept String; String + Int works the other way."
+],
+[
+"What does `\"5\" + 5` produce in Kotlin?",
+"\"55\"",
+"10",
+"Compile error",
+"\"10\"",
+"String.plus(Any?) concatenates."
+],
+[
+"What is printed?\n```kotlin\nval nums = mutableListOf(1, 2, 3)\nval view: List<Int> = nums\nnums.add(4)\nprintln(view.size)\n```",
+"4",
+"3",
+"Compile error",
+"Exception",
+"A read-only view still reflects changes to the underlying mutable list."
+],
+[
+"What is printed?\n```kotlin\nsealed interface R\nobject Loading : R\ndata class Ok(val v: Int) : R\nfun t(r: R) = when (r) { Loading -> \"L\"; is Ok -> \"O${r.v}\" }\nprintln(t(Ok(7)))\n```",
+"O7",
+"L",
+"Compile error: when not exhaustive",
+"O",
+"Sealed hierarchy makes when exhaustive without else."
+],
+[
+"What is printed?\n```kotlin\nval x by lazy { println(\"init\"); 42 }\nprintln(\"before\")\nprintln(x); println(x)\n```",
+"before, init, 42, 42",
+"init, before, 42, 42",
+"before, init, 42, init, 42",
+"before, 42, 42",
+"Lazy initializer runs once on first access."
+],
+[
+"What does this print?\n```kotlin\nfun String.shout() = uppercase() + \"!\"\nprintln(\"hey\".shout())\n```",
+"HEY!",
+"hey!",
+"HEY",
+"Compile error",
+"Extension function called on a String receiver."
+],
+[
+"What is printed?\n```kotlin\nopen class Base { open fun name() = \"Base\" }\nclass Child : Base() { override fun name() = \"Child\" }\nfun Base.ext() = \"BaseExt\"\nfun Child.ext() = \"ChildExt\"\nval b: Base = Child()\nprintln(b.name() + \" \" + b.ext())\n```",
+"Child BaseExt",
+"Child ChildExt",
+"Base BaseExt",
+"Base ChildExt",
+"Members dispatch dynamically; extensions dispatch statically."
+],
+[
+"What is printed?\n```kotlin\nval list = listOf(\"a\", \"bb\", \"ccc\")\nprintln(list.associateWith { it.length })\n```",
+"{a=1, bb=2, ccc=3}",
+"{1=a, 2=bb, 3=ccc}",
+"[1, 2, 3]",
+"{a=bb}",
+"associateWith uses elements as keys."
+],
+[
+"Which call order happens when the user presses Home on a running Activity?",
+"onPause → onStop, with onSaveInstanceState called after onStop on API 28+",
+"onPause → onDestroy",
+"onStop → onPause",
+"onDestroy only",
+"Since Android 9, onSaveInstanceState runs after onStop; on older versions it ran before onStop."
+],
+[
+"A dialog shown from a background callback after the Activity finished crashes with WindowLeaked / BadTokenException. Fix?",
+"Use DialogFragment and check lifecycle state, or show dialogs via state observed while STARTED",
+"Use Application context for the dialog",
+"Use Toast instead always",
+"Ignore it",
+"Dialogs need a live Activity window."
+],
+[
+"You need the Fragment's arguments in a ViewModel with Hilt. Easiest way?",
+"Inject SavedStateHandle, which contains the Fragment's arguments",
+"Pass the Fragment to ViewModel",
+"Use a global variable",
+"Use Intent extras",
+"SavedStateHandle is seeded with arguments."
+],
+[
+"An app polls the server every 30 seconds in background and drains battery. Better design?",
+"Use FCM push for changes, or WorkManager with constraints for periodic sync",
+"Poll every 10 seconds",
+"Use a wake lock",
+"Use a foreground service always",
+"Push avoids constant wake-ups."
+],
+[
+"What is printed?\n```kotlin\nval r = runCatching { \"x\".toInt() }.getOrElse { -1 }\nprintln(r)\n```",
+"-1",
+"0",
+"x",
+"NumberFormatException",
+"runCatching captures the exception and getOrElse supplies a fallback."
+],
+[
+"What is printed?\n```kotlin\nprintln(listOf(1,2,3,4).partition { it % 2 == 0 })\n```",
+"([2, 4], [1, 3])",
+"([1, 3], [2, 4])",
+"{true=[2, 4], false=[1, 3]}",
+"[2, 4]",
+"partition returns Pair(matching, rest)."
+],
+[
+"What is printed?\n```kotlin\nprintln(listOf(\"b\",\"a\",\"b\").groupBy { it }.mapValues { it.value.size })\n```",
+"{b=2, a=1}",
+"{a=1, b=2}",
+"[2, 1]",
+"{b=1, a=1}",
+"groupBy keeps first-occurrence key order."
+],
+[
+"What does `(1..5).windowed(2).map { it.sum() }` produce?",
+"[3, 5, 7, 9]",
+"[1, 3, 5, 7, 9]",
+"[3, 7]",
+"[15]",
+"Sliding windows of size 2: [1,2],[2,3],[3,4],[4,5]."
+],
+[
+"You need a UI event (show toast) exactly once even if the screen rotates. Which is a reasonable approach?",
+"Model it as state and clear it after handling, or use a Channel received as flow",
+"Use StateFlow without clearing",
+"Use LiveData with observeForever",
+"Use GlobalScope",
+"Avoid re-delivery on resubscription."
+],
+[
+"A suspend function wraps a callback API with suspendCancellableCoroutine but the request isn't cancelled when the coroutine is. Missing?",
+"cont.invokeOnCancellation { request.cancel() }",
+"withContext(IO)",
+"ensureActive()",
+"runBlocking",
+"Register cancellation cleanup."
+],
+[
+"What does this print?\n```kotlin\nrunBlocking {\n  supervisorScope {\n    launch { throw RuntimeException() }\n    launch { delay(10); print(\"ok\") }\n  }\n}\n```",
+"ok (the first failure doesn't cancel the sibling; the exception is reported to the default handler)",
+"Nothing, both are cancelled",
+"Compile error",
+"ok is printed twice",
+"supervisorScope isolates child failures."
+],
+[
+"What does this print?\n```kotlin\nrunBlocking {\n  try {\n    coroutineScope {\n      launch { throw IllegalStateException(\"boom\") }\n      launch { delay(10); print(\"ok\") }\n    }\n  } catch (e: Exception) { print(e.message) }\n}\n```",
+"boom",
+"ok",
+"okboom",
+"Nothing",
+"coroutineScope cancels siblings and rethrows the failure."
+],
+[
+"What is printed?\n```kotlin\nrunBlocking {\n  val r = withTimeoutOrNull(100) { delay(500); \"done\" }\n  println(r)\n}\n```",
+"null",
+"done",
+"TimeoutCancellationException",
+"Nothing",
+"withTimeoutOrNull returns null on timeout."
+]
+]
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Interview MCQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a focused drill tool, calm and quick, like a field notebook for exam prep
+   IDEA: a survey map of Android — each topic is a region you chart until it's fully surveyed
+   PICTURE: the live question card itself, large and central; topic "regions" as a legend panel
+   COLOUR and TYPE: survey-map card — sea #bfe3ee, land #fbfbf2, contour brown, ink, route magenta; Overpass 800 + Overpass
+   LAYOUT: legend panel (topics, modes, stats) on the left, question board on the right; stacks under 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#123341);--ink:light-dark(#13242e,#e6eef0);
+--mute:light-dark(#4d5e66,#9fb3ba);--line:light-dark(#d9d6c4,#25414e);--card:light-dark(#ffffff,#112631);
+--brown:light-dark(#a8551b,#e19a62);--mag:light-dark(#d6127e,#ff5fb0);--ok:light-dark(#1d7a46,#5fd497);--bad:light-dark(#b3261e,#ff8a80);
+--okbg:light-dark(#e3f4ea,#12382a);--badbg:light-dark(#fbe6e4,#3d1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+code,pre{font-family:"Overpass Mono",ui-monospace,monospace}
+header{background:var(--sea);padding:22px max(4vw,16px) 18px;border-bottom:2px solid var(--brown);
+ background-image:repeating-radial-gradient(circle at 92% 140%,transparent 0 22px,color-mix(in srgb,var(--brown) 22%,transparent) 22px 23px)}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,42px)}
+header p{margin:4px 0 0;color:var(--mute)}
+.totals{display:flex;gap:22px;flex-wrap:wrap}
+.totals div{font-size:13px;color:var(--mute)}.totals b{display:block;font-size:26px;color:var(--ink);font-weight:800;line-height:1.1}
+main{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 48px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{order:2}}
+aside{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+aside h2{font-size:17px;margin:0 0 10px}
+.sec{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px}
+.topic{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-radius:8px;font-size:14.5px;cursor:pointer}
+.topic:hover{background:color-mix(in srgb,var(--sea) 45%,transparent)}
+.topic input{width:18px;height:18px;accent-color:var(--mag);margin:0}
+.topic .n{font-size:13px;color:var(--mute);white-space:nowrap}
+.meter{grid-column:2/4;height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:-2px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+.link{background:none;border:0;padding:0;color:var(--mag);text-decoration:underline;font-size:13px;min-height:auto}
+select,input[type=search]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+.btn{min-height:46px;border-radius:10px;border:0;padding:10px 20px;font-weight:600;background:var(--mag);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.board{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,34px);min-height:440px;box-shadow:0 10px 0 -4px var(--sea)}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 22px}
+.track i{display:block;height:100%;background:var(--brown);transition:width .3s}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--sea);color:var(--ink)}
+.q{font-size:clamp(19px,2.2vw,23px);font-weight:600;line-height:1.4;margin:0 0 20px}
+.q pre{font-size:14.5px;font-weight:400;background:color-mix(in srgb,var(--sea) 40%,var(--bg));border-left:3px solid var(--brown);padding:12px 14px;border-radius:8px;overflow-x:auto;line-height:1.5;margin:12px 0 0}
+code{background:color-mix(in srgb,var(--sea) 50%,transparent);padding:1px 5px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+pre code{background:none;padding:0}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:54px;font-size:16px;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--mag)}.opt.sel .k{background:var(--mag);color:#fff;border-color:var(--mag)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.exp{margin-top:18px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--sea) 35%,var(--bg));border:1px solid var(--line)}
+.exp b{display:block;margin-bottom:4px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:22px;align-items:center}
+.star{background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;font-size:14px}
+.star[aria-pressed=true]{border-color:var(--brown);color:var(--brown);font-weight:700}
+.result{text-align:center;padding:10px 0}
+.big{font-size:clamp(56px,9vw,92px);font-weight:800;line-height:1;color:var(--brown)}
+.tbl{width:100%;border-collapse:collapse;margin-top:18px;font-size:14.5px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tbl td.r,.tbl th.r{text-align:right;white-space:nowrap}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.item .a{color:var(--ok);font-weight:600;margin-top:6px}
+.item p{margin:4px 0 0;font-size:14.5px;color:var(--mute)}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+.kbd{font-size:12.5px;color:var(--mute)}
+footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 36px;font-size:13px;color:var(--mute)}
+footer a{color:var(--mag)}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+@media(max-width:600px){.kbd{display:none}.board{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <div><h1>Android Interview MCQ</h1><p>Multiple-choice drills built from the android-interview-questions repo: Kotlin, coroutines, Compose, internals, architecture and more.</p></div>
+ <div class="totals"><div><b id="tTotal">…</b>questions</div><div><b id="tSeen">0</b>answered</div><div><b id="tAcc">–</b>accuracy</div></div>
+</div></header>
+<main>
+<aside>
+ <h2>Topics</h2>
+ <div class="row small" style="margin-bottom:6px"><button class="link" id="allOn">Select all</button><button class="link" id="allOff">Clear</button></div>
+ <div id="topics"><p class="small">Loading questions…</p></div>
+ <div class="sec"><h2>Mode</h2>
+  <div class="row" id="modes">
+   <button class="chip" data-m="practice" aria-pressed="true">Practice</button>
+   <button class="chip" data-m="exam" aria-pressed="false">Timed exam</button>
+   <button class="chip" data-m="missed" aria-pressed="false">My mistakes</button>
+   <button class="chip" data-m="starred" aria-pressed="false">Starred</button>
+  </div>
+  <p class="small" id="modeNote" style="margin:8px 0 0"></p>
+ </div>
+ <div class="sec"><label class="small" for="count">Questions per session</label>
+  <select id="count"><option>10</option><option selected>20</option><option>30</option><option>50</option><option>100</option><option value="0">All in selection</option></select>
+  <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="unseen"> Prefer questions I haven't answered</label>
+  <button class="btn" id="start" style="width:100%;margin-top:14px">Start session</button>
+ </div>
+ <div class="sec"><label class="small" for="search">Search the bank</label>
+  <input type="search" id="search" placeholder="e.g. flatMapLatest, Zygote, @Binds"></div>
+ <div class="sec small">Progress is saved in this browser only. <button class="link" id="reset">Reset progress</button></div>
+</aside>
+<section class="board" id="board" aria-live="polite"><p class="empty">Loading…</p></section>
+</main>
+<footer>Questions written from the topics in <a href="https://github.com/amitshekhariitbhu/android-interview-questions">amitshekhariitbhu/android-interview-questions</a> (Outcome School). Answer options are shuffled on every view.</footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{const parts=String(s).split(/```(?:\w+)?\n?([\s\S]*?)```/);return parts.map((p,i)=>i%2?`<pre><code>${esc(p.replace(/\n$/,''))}</code></pre>`:esc(p).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>')).join('')};
+const TOPICS={kotlin:'Kotlin',coroutines:'Coroutines',flow:'Flow','android-core':'Android fundamentals','ui-views':'Views & RecyclerView',jetpack:'Jetpack & storage',compose:'Jetpack Compose','perf-internals':'Performance & internals',libraries:'Libraries (OkHttp, Dagger, Rx…)',architecture:'Architecture & patterns','system-design':'System design & security','testing-tools':'Testing, Gradle & tools',java:'Java core',scenarios:'Code output & scenarios'};
+const store={get(k,d){try{const v=localStorage.getItem('amcq_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('amcq_'+k,JSON.stringify(v))}catch(e){}}};
+let Q=[],stats=store.get('stats',{}),stars=new Set(store.get('stars',[])),sel=new Set(store.get('sel',Object.keys(TOPICS)));
+let mode='practice',S=null,timer=null;
+const save=()=>{store.set('stats',stats);store.set('stars',[...stars]);store.set('sel',[...sel])};
+const qid=q=>q.id;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function totals(){const ids=Object.keys(stats);let c=0,t=0;ids.forEach(k=>{c+=stats[k].c;t+=stats[k].c+stats[k].w});
+ $('#tTotal').textContent=Q.length.toLocaleString();$('#tSeen').textContent=ids.length.toLocaleString();$('#tAcc').textContent=t?Math.round(c/t*100)+'%':'–'}
+function renderTopics(){
+ const by={};Q.forEach(q=>{(by[q.t]??={n:0,ok:0}).n++;const s=stats[q.id];if(s&&s.last)by[q.t].ok++});
+ $('#topics').innerHTML=Object.keys(TOPICS).map(t=>{const b=by[t]||{n:0,ok:0};const p=b.n?Math.round(b.ok/b.n*100):0;
+  return `<label class="topic"><input type="checkbox" value="${t}" ${sel.has(t)?'checked':''}><span>${esc(TOPICS[t])}</span><span class="n">${b.ok}/${b.n}</span><span class="meter" title="${p}% answered correctly"><i style="width:${p}%"></i></span></label>`}).join('');
+ totals();modeNote()}
+function pool(){let p=Q.filter(q=>sel.has(q.t));
+ if(mode==='missed')p=p.filter(q=>stats[q.id]&&!stats[q.id].last);
+ if(mode==='starred')p=p.filter(q=>stars.has(q.id));return p}
+function modeNote(){const n=pool().length;const txt={practice:'Instant feedback and explanation after each answer.',exam:'No feedback until the end; 45 seconds per question.',missed:'Questions you last answered wrong.',starred:'Questions you starred.'}[mode];
+ $('#modeNote').textContent=`${txt} ${n.toLocaleString()} available.`;$('#start').disabled=!n}
+function start(){
+ let p=pool();if(!p.length)return;
+ if($('#unseen').checked&&mode!=='missed'){const un=shuffle(p.filter(q=>!stats[q.id])),seen=shuffle(p.filter(q=>stats[q.id]));p=un.concat(seen)}else p=shuffle(p);
+ const n=+$('#count').value;if(n)p=p.slice(0,n);
+ S={mode,list:p.map(q=>({q,opts:shuffle([q.a,...q.w]),pick:null})),i:0,exam:mode==='exam',end:null};
+ if(S.exam){S.end=Date.now()+p.length*45000;clearInterval(timer);timer=setInterval(tick,1000)}
+ show();toBoard()}
+function tick(){if(!S||!S.exam)return clearInterval(timer);const left=Math.max(0,S.end-Date.now());const el=$('#clock');if(el)el.textContent=clock(left);if(!left){clearInterval(timer);finish()}}
+const clock=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const toBoard=()=>{if(innerWidth<900)$('#board').scrollIntoView({block:'start'})};
+function show(){
+ const it=S.list[S.i],q=it.q,done=it.pick!==null,reveal=done&&!S.exam;
+ const opts=it.opts.map((o,k)=>{let c='opt';if(it.pick===k)c+=' sel';if(reveal){if(o===q.a)c+=' right';else if(it.pick===k)c+=' wrong'}
+  return `<button class="${c}" data-k="${k}" ${reveal?'disabled':''}><span class="k">${'ABCD'[k]}</span><span>${fmt(o)}</span></button>`}).join('');
+ const last=S.i===S.list.length-1;
+ $('#board').innerHTML=`<div class="bar"><span><span class="tag">${esc(TOPICS[q.t])}</span></span><span>Question ${S.i+1} of ${S.list.length}${S.exam?` · <b id="clock">${clock(S.end-Date.now())}</b> left`:''}</span></div>
+ <div class="track"><i style="width:${(S.i+(done?1:0))/S.list.length*100}%"></i></div>
+ <div class="q">${fmt(q.q)}</div><div class="opts">${opts}</div>
+ ${reveal?`<div class="exp"><b style="color:${it.opts[it.pick]===q.a?'var(--ok)':'var(--bad)'}">${it.opts[it.pick]===q.a?'Correct':'Not quite'}</b>${fmt(q.e)}</div>`:''}
+ <div class="nav"><div class="row"><button class="btn ghost" id="prev" ${S.i?'':'disabled'}>Back</button>
+ <button class="star" id="star" aria-pressed="${stars.has(q.id)}">${stars.has(q.id)?'★ Starred':'☆ Star'}</button></div>
+ <div class="row"><span class="kbd">Keys: 1–4 answer · Enter next</span>
+ ${S.exam?`<button class="btn ghost" id="fin">Finish</button>`:''}
+ <button class="btn" id="next" ${done||S.exam?'':'disabled'}>${last?'See results':'Next'}</button></div></div>`;
+ $('#board').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+ $('#prev').onclick=()=>{S.i--;show()};$('#next').onclick=next;$('#star').onclick=()=>{stars.has(q.id)?stars.delete(q.id):stars.add(q.id);save();show()};
+ if($('#fin'))$('#fin').onclick=finish}
+function answer(k){const it=S.list[S.i];if(it.pick!==null&&!S.exam)return;it.pick=k;
+ if(!S.exam){record(it);renderTopics()}show()}
+function record(it){const s=stats[it.q.id]||{c:0,w:0,last:false};const ok=it.opts[it.pick]===it.q.a;ok?s.c++:s.w++;s.last=ok;stats[it.q.id]=s;save()}
+function next(){if(S.i<S.list.length-1){S.i++;show()}else finish()}
+function finish(){clearInterval(timer);if(S.exam){S.list.forEach(it=>{if(it.pick!==null)record(it)});renderTopics()}
+ const L=S.list,ok=L.filter(it=>it.pick!==null&&it.opts[it.pick]===it.q.a).length,ans=L.filter(it=>it.pick!==null).length;
+ const by={};L.forEach(it=>{const b=by[it.q.t]??={n:0,ok:0};b.n++;if(it.pick!==null&&it.opts[it.pick]===it.q.a)b.ok++});
+ const wrong=L.filter(it=>!(it.pick!==null&&it.opts[it.pick]===it.q.a));
+ $('#board').innerHTML=`<div class="result"><div class="big">${L.length?Math.round(ok/L.length*100):0}%</div><p>${ok} correct out of ${L.length}${ans<L.length?` (${L.length-ans} unanswered)`:''}</p>
+ <div class="row" style="justify-content:center"><button class="btn" id="again">New session</button>${wrong.length?`<button class="btn ghost" id="retry">Retry the ${wrong.length} I missed</button>`:''}</div></div>
+ <table class="tbl"><thead><tr><th>Topic</th><th class="r">Score</th></tr></thead><tbody>${Object.entries(by).map(([t,b])=>`<tr><td>${esc(TOPICS[t])}</td><td class="r">${b.ok} / ${b.n}</td></tr>`).join('')}</tbody></table>
+ ${wrong.length?`<h3 style="margin-top:24px;font-size:19px">Review</h3><div class="list">${wrong.map(it=>`<div class="item"><div>${fmt(it.q.q)}</div>${it.pick!==null?`<p>Your answer: ${fmt(it.opts[it.pick])}</p>`:'<p>Not answered</p>'}<div class="a">${fmt(it.q.a)}</div><p>${fmt(it.q.e)}</p></div>`).join('')}</div>`:''}`;
+ $('#again').onclick=start;if($('#retry'))$('#retry').onclick=()=>{S={mode:'practice',list:shuffle(wrong).map(it=>({q:it.q,opts:shuffle([it.q.a,...it.q.w]),pick:null})),i:0,exam:false};show()}}
+function welcome(){$('#board').innerHTML=`<h2 style="font-size:clamp(26px,3vw,34px)">Pick topics, then start a session</h2>
+ <p style="max-width:62ch">${Q.length.toLocaleString()} questions across ${Object.keys(TOPICS).length} topics. Practice mode explains each answer right away; Timed exam holds feedback until the end. Anything you get wrong lands in “My mistakes” so you can drill it again.</p>
+ <table class="tbl"><thead><tr><th>Topic</th><th class="r">Questions</th></tr></thead><tbody>${Object.keys(TOPICS).map(t=>`<tr><td>${esc(TOPICS[t])}</td><td class="r">${Q.filter(q=>q.t===t).length}</td></tr>`).join('')}</tbody></table>
+ <div class="nav"><span></span><button class="btn" id="go">Start a 20-question practice</button></div>`;$('#go').onclick=start}
+function search(term){term=term.trim().toLowerCase();if(!term){S?show():welcome();return}
+ const hits=Q.filter(q=>(q.q+' '+q.a+' '+q.e).toLowerCase().includes(term)).slice(0,60);
+ toBoard();$('#board').innerHTML=`<h2 style="font-size:22px">${hits.length?hits.length+(hits.length===60?'+':'')+' matches':'No matches'} for “${esc(term)}”</h2><div class="list">${hits.map(q=>`<div class="item"><span class="tag">${esc(TOPICS[q.t])}</span><div style="margin-top:6px">${fmt(q.q)}</div><div class="a">${fmt(q.a)}</div><p>${fmt(q.e)}</p></div>`).join('')}</div>`}
+$('#topics').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);save();modeNote()});
+$('#allOn').onclick=()=>{sel=new Set(Object.keys(TOPICS));save();renderTopics()};
+$('#allOff').onclick=()=>{sel.clear();save();renderTopics()};
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#modes .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));modeNote()});
+$('#start').onclick=start;
+let st;$('#search').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>search(e.target.value),200)});
+$('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){stats={};stars.clear();save();renderTopics();b.textContent='Reset progress';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tap again to confirm'}};
+document.addEventListener('keydown',e=>{if(!S||e.target.matches('input,select'))return;const btns=document.querySelectorAll('.opt');
+ if(/^[1-4]$/.test(e.key)&&btns.length){answer(+e.key-1)}else if(e.key==='Enter'&&$('#next')&&!$('#next').disabled){e.preventDefault();next()}});
+fetch('questions.json').then(r=>r.json()).then(rows=>{Q=rows.map((r,i)=>({id:r[0]+':'+i,t:r[0],q:r[1],a:r[2],w:[r[3],r[4],r[5]],e:r[6]}));
+ sel=new Set([...sel].filter(t=>TOPICS[t]));renderTopics();welcome()}).catch(()=>{$('#board').innerHTML='<p class="empty">Could not load the question bank.</p>'});
+}
+</script>
+</body>
+</html>
